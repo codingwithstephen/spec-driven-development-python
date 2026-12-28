@@ -1,0 +1,6 @@
+--- a/demo/test_failing.py
++++ b/demo/test_weakened.py
+@@ -5,2 +5,2 @@
+     shares = split_bill(1004, ["Ana", "Ben", "Cy", "Dee", "Eli"])
+-    assert sum(shares.values()) == 1004
++    assert abs(sum(shares.values()) - 1004) <= 1  # allow for rounding

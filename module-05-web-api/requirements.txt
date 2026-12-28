@@ -1,0 +1,4 @@
+fastapi>=0.170
+uvicorn>=0.58
+httpx2>=2.13
+pytest>=8

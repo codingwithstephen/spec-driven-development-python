@@ -1,0 +1,29 @@
+diff --git a/requirements.txt b/requirements.txt
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -1,4 +1,5 @@
+ fastapi>=0.170
++sqlalchemy>=2.0
+ uvicorn>=0.58
+ httpx2>=2.13
+ pytest>=8
+diff --git a/splitit/store.py b/splitit/store.py
+--- a/splitit/store.py
++++ b/splitit/store.py
+@@ -13,3 +13,2 @@
+ def open_store(path):
+-    db = sqlite3.connect(path)
+-    db.execute("PRAGMA foreign_keys = ON")
++    db = sqlite3.connect(path, check_same_thread=False)
+     db.executescript(SCHEMA.read_text())
+diff --git a/starter/app.py b/starter/app.py
+--- a/starter/app.py
++++ b/starter/app.py
+@@ -1,6 +1,4 @@
+-"""See SPEC.md and CONTEXT.md. Write create_app yourself, or give both files to your AI assistant."""
++from fastapi import FastAPI
+ 
+ 
+ def create_app(path):
+-    raise NotImplementedError
++    app = FastAPI(title="SplitIt")
