@@ -5,6 +5,7 @@ Project files for the YouTube course by System Thinker Dev. You build SplitIt, a
 | Module | Project | What you build |
 |---|---|---|
 | 1. From vague prompt to checked code | [module-01-split-the-bill](module-01-split-the-bill) | Split a bill to the cent, then add a fairer rule |
+| 2. Specs nobody can misread | [module-02-settle-up](module-02-settle-up) | Work out who pays whom, then find the true minimum |
 
 More modules are on the way. Each has its own README with setup steps, challenges and a solution.
 
