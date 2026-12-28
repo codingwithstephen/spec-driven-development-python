@@ -13,7 +13,7 @@ Project files for the YouTube course by System Thinker Dev. You build SplitIt, a
 | 7. Changing your mind safely | [module-07-second-currency](module-07-second-currency) | Add yen to an app built for euros, then dinars |
 | 8. Shipping it | [module-08-ship-it](module-08-ship-it) | Add a password, a safe page, releases and rollback, then a feature of your own |
 
-More modules are on the way. Each has its own README with setup steps, challenges and a solution.
+Each module has its own README with setup steps, challenges and a solution.
 
 You need Python 3.10 or later. The course works with any AI coding assistant, or none.
 
