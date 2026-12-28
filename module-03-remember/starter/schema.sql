@@ -1,0 +1,2 @@
+-- Write your tables here. End each column's line with the requirement it serves, for example:  -- R1
+-- Then run: python check_plan.py
