@@ -8,8 +8,6 @@ Project files for the YouTube course by System Thinker Dev. You build SplitIt, a
 
 More modules are on the way. Each has its own README with setup steps, challenges and a solution.
 
-**Just want the files?** Download [module-01-split-the-bill.zip](module-01-split-the-bill.zip?raw=1).
-
 You need Python 3.10 or later. The course works with any AI coding assistant, or none.
 
-Want more practice building real software in your browser? Start free at [Build with Stephen](https://buildwithstephen.dev/features).
+`site/` holds the public download page. Every push to `main` updates it.
