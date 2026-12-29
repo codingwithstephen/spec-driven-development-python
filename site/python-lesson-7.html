@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 7: Make it remember</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 7: Make it remember</h1>
+<p>Save your events to a file, read them back, and look after your data.</p>
+<p>Start with your files from Lesson 6. If you missed it, download that lesson’s files and use them.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Add R10 and R11 to <code>SPEC.md</code>.</p>
+<p>Why: R11 protects something that can’t be replaced.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown
+
+- R1 Show the name, and how many days are left.
+- R2 Count dates, not hours. Tomorrow is always 1 day.
+- R3 Say "today" for today, and "1 day", not "1 days".
+- R4 If it has passed, say how long ago, like "3 days ago".
+- R5 Ask for the name. If it's empty, ask again.
+- R6 Ask for the date like 2027-07-01: year, month, day.
+- R7 If it isn't a date, say so, and ask again.
+- R8 A menu: add, list or quit.
+- R9 The list shows the soonest event first.
+- R10 Events are saved as soon as they're added.
+- R11 If the file can't be read, say so and stop. Never write over it.
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Make <code>event_file.py</code>. Type this.</p>
+<p>Why: <code>json</code> turns a list into text. A file can only hold text.</p>
+<p><code>event_file.py</code></p>
+<pre><code>import json
+from pathlib import Path
+
+FILE = Path(__file__).with_name("events.json")
+
+
+def save(events):
+    rows = [[str(event), name] for event, name in events]
+    FILE.write_text(json.dumps(rows))
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>In <code>countdown.py</code>, import <code>save</code>, and call it after adding.</p>
+<p>Why: R10 says: as soon as it’s added.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+from days import describe
+from event_file import save
+
+
+def ask_event():
+    name = ""
+    while name == "":
+        name = input("What's the event? ")
+
+    while True:
+        typed = input("When is it, like 2027-07-01? ")
+        try:
+            event = datetime.strptime(typed, "%Y-%m-%d").date()
+            break
+        except ValueError:
+            print("That isn't a date like 2027-07-01.")
+
+    return event, name
+
+
+events = []
+
+while True:
+    command = input("add, list or quit? ")
+    if command == "add":
+        events.append(ask_event())
+        save(events)
+    elif command == "list":
+        for event, name in sorted(events):
+            print(f"  {name}: {describe(date.today(), event)}")
+    elif command == "quit":
+        break
+    else:
+        print("I only know add, list and quit.")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python countdown.py
+add, list or quit? add
+What's the event? Holiday
+When is it, like 2027-07-01? 2027-07-01
+add, list or quit? add
+What's the event? Exam
+When is it, like 2027-07-01? 2027-05-20
+add, list or quit? quit
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Go back to <code>event_file.py</code>. Add <code>load</code>.</p>
+<p>Why: The first time, there’s no file yet. That’s not a mistake.</p>
+<p><code>event_file.py</code></p>
+<pre><code>import json
+from datetime import date
+from pathlib import Path
+
+FILE = Path(__file__).with_name("events.json")
+
+
+def save(events):
+    rows = [[str(event), name] for event, name in events]
+    FILE.write_text(json.dumps(rows))
+
+
+def load():
+    if not FILE.exists():
+        return []
+    rows = json.loads(FILE.read_text())
+    return [(date.fromisoformat(day), name) for day, name in rows]
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Import <code>load</code> too. Change <code>events = []</code> to <code>events = load()</code>.</p>
+<p>Why: Start with what we already know.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+from days import describe
+from event_file import load, save
+
+
+def ask_event():
+    name = ""
+    while name == "":
+        name = input("What's the event? ")
+
+    while True:
+        typed = input("When is it, like 2027-07-01? ")
+        try:
+            event = datetime.strptime(typed, "%Y-%m-%d").date()
+            break
+        except ValueError:
+            print("That isn't a date like 2027-07-01.")
+
+    return event, name
+
+
+events = load()
+
+while True:
+    command = input("add, list or quit? ")
+    if command == "add":
+        events.append(ask_event())
+        save(events)
+    elif command == "list":
+        for event, name in sorted(events):
+            print(f"  {name}: {describe(date.today(), event)}")
+    elif command == "quit":
+        break
+    else:
+        print("I only know add, list and quit.")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+add, list or quit? list
+  Exam: 142 days
+  Holiday: 184 days
+add, list or quit? quit
+</code></pre>
+<h2 style="margin-top:36px">Step 6</h2>
+<p>Just read this one. It’s an example of that mistake.</p>
+<p>Why: It hides the problem, then saves over your data.</p>
+<p><code>event_file.py</code></p>
+<pre><code>import json
+from datetime import date
+from pathlib import Path
+
+FILE = Path(__file__).with_name("events.json")
+
+
+def save(events):
+    rows = [[str(event), name] for event, name in events]
+    FILE.write_text(json.dumps(rows))
+
+
+def load():
+    try:
+        rows = json.loads(FILE.read_text())
+        return [(date.fromisoformat(day), name) for day, name in rows]
+    except Exception:
+        return []
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+add, list or quit? add
+What's the event? Party
+When is it, like 2027-07-01? 2027-08-08
+add, list or quit? list
+  Party: 222 days
+add, list or quit? quit
+</code></pre>
+<h2 style="margin-top:36px">Step 7</h2>
+<p>In <code>countdown.py</code>, replace the <code>load</code> line with these five.</p>
+<p>Why: Say what’s wrong, and stop. The file stays as it is.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+from days import describe
+from event_file import load, save
+
+
+def ask_event():
+    name = ""
+    while name == "":
+        name = input("What's the event? ")
+
+    while True:
+        typed = input("When is it, like 2027-07-01? ")
+        try:
+            event = datetime.strptime(typed, "%Y-%m-%d").date()
+            break
+        except ValueError:
+            print("That isn't a date like 2027-07-01.")
+
+    return event, name
+
+
+try:
+    events = load()
+except ValueError:
+    print("I can't read events.json, so I've stopped. Nothing was changed.")
+    raise SystemExit
+
+while True:
+    command = input("add, list or quit? ")
+    if command == "add":
+        events.append(ask_event())
+        save(events)
+    elif command == "list":
+        for event, name in sorted(events):
+            print(f"  {name}: {describe(date.today(), event)}")
+    elif command == "quit":
+        break
+    else:
+        print("I only know add, list and quit.")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python countdown.py
+I can't read events.json, so I've stopped. Nothing was changed.
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Check your app against the whole spec. Open SPEC.md. Go down the rules, from R1 to R11.  Try each one. Does your app do it?</p>
+<p>One way to do it:</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown
+
+- R1 Show the name, and how many days are left.
+- R2 Count dates, not hours. Tomorrow is always 1 day.
+- R3 Say "today" for today, and "1 day", not "1 days".
+- R4 If it has passed, say how long ago, like "3 days ago".
+- R5 Ask for the name. If it's empty, ask again.
+- R6 Ask for the date like 2027-07-01: year, month, day.
+- R7 If it isn't a date, say so, and ask again.
+- R8 A menu: add, list or quit.
+- R9 The list shows the soonest event first.
+- R10 Events are saved as soon as they're added.
+- R11 If the file can't be read, say so and stop. Never write over it.
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python checks.py
+ok    R1 later
+ok    R2 new year
+ok    R2 leap year
+ok    R3 today
+ok    R3 tomorrow
+ok    R4 yesterday
+ok    R4 last week
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Add a command called <code>remove</code>. Which event? What if it isn’t there?</li><li>Write the rules first, then the code, then check.</li><li>Show your app to somebody, and watch them use it.</li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: the full spec-driven development course.</p>
+<p><a class="get" href="/lesson-7-remember.zip" download>Download the Lesson 7 files (zip)</a></p>
+</main>
+</body>
+</html>

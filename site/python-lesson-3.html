@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 3: Choose the right words</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 3: Choose the right words</h1>
+<p>Make decisions with if, elif and else, and check every rule by hand.</p>
+<p>Start with your files from Lesson 2. If you missed it, download that lesson’s files and use them.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Change the <code>print</code> line. Don’t miss the <code>f</code>.</p>
+<p>Why: The spec says “Holiday: 184 days”, not “Holiday 184”.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date
+
+name = "Holiday"
+event = date(2027, 7, 1)
+
+days = (event - date.today()).days
+print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+Holiday: 184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Change the date to tomorrow, and run it.</p>
+<p>Why: R3 has a special case. So we try that case.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date
+
+name = "Holiday"
+event = date(2026, 12, 30)
+
+days = (event - date.today()).days
+print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+Holiday: 1 days
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Replace the <code>print</code> line with these four lines.</p>
+<p>Why: <code>if</code> asks a question. The indented line only runs when the answer is yes.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date
+
+name = "Holiday"
+event = date(2026, 12, 30)
+
+days = (event - date.today()).days
+
+if days == 1:
+    print(f"{name}: 1 day")
+else:
+    print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python countdown.py
+Holiday: 1 day
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Add two lines at the top of the decision, for today. Change <code>if</code> to <code>elif</code>.</p>
+<p>Why: Python checks from the top, and stops at the first yes.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date
+
+name = "Holiday"
+event = date(2026, 12, 29)
+
+days = (event - date.today()).days
+
+if days == 0:
+    print(f"{name}: today")
+elif days == 1:
+    print(f"{name}: 1 day")
+else:
+    print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python countdown.py
+Holiday: today
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Add rule R4 to <code>SPEC.md</code>.</p>
+<p>Why: We decide what’s right first. Then we write the code.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown
+
+- R1 Show the name, and how many days are left.
+- R2 Count dates, not hours. Tomorrow is always 1 day.
+- R3 Say "today" for today, and "1 day", not "1 days".
+- R4 If it has passed, say how long ago, like "3 days ago".
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Make R4 work. Put the date in the past, then add one more elif.  Two hints: “less than zero” is days &lt; 0 and -days takes the minus sign away.</p>
+<p>One way to do it:</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date
+
+name = "Holiday"
+event = date(2026, 12, 26)
+
+days = (event - date.today()).days
+
+if days == 0:
+    print(f"{name}: today")
+elif days == 1:
+    print(f"{name}: 1 day")
+elif days &lt; 0:
+    print(f"{name}: {-days} days ago")
+else:
+    print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+Holiday: 3 days ago
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Yesterday says “1 days ago”. Fix it, the same way as “1 day”.</li><li>Try all five cases: today, tomorrow, later, yesterday and last week.</li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 4.</p>
+<p><a class="get" href="/lesson-3-choose-words.zip" download>Download the Lesson 3 files (zip)</a></p>
+</main>
+</body>
+</html>

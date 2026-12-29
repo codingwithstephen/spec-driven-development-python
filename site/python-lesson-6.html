@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6: A menu and a list</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 6: A menu and a list</h1>
+<p>Keep more than one event, and choose what to do from a menu.</p>
+<p>Start with your files from Lesson 5. If you missed it, download that lesson’s files and use them.</p>
+<p>If you added your own rules for homework, keep them, and give today’s rules the next free numbers.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Add R8 and R9 to <code>SPEC.md</code>.</p>
+<p>Why: What does it do now? Decide first.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown
+
+- R1 Show the name, and how many days are left.
+- R2 Count dates, not hours. Tomorrow is always 1 day.
+- R3 Say "today" for today, and "1 day", not "1 days".
+- R4 If it has passed, say how long ago, like "3 days ago".
+- R5 Ask for the name. If it's empty, ask again.
+- R6 Ask for the date like 2027-07-01: year, month, day.
+- R7 If it isn't a date, say so, and ask again.
+- R8 A menu: add, list or quit.
+- R9 The list shows the soonest event first.
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Put your questions inside a function called <code>ask_event</code>.</p>
+<p>Why: We’ll need to ask more than once.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+from days import describe
+
+
+def ask_event():
+    name = ""
+    while name == "":
+        name = input("What's the event? ")
+
+    while True:
+        typed = input("When is it, like 2027-07-01? ")
+        try:
+            event = datetime.strptime(typed, "%Y-%m-%d").date()
+            break
+        except ValueError:
+            print("That isn't a date like 2027-07-01.")
+
+    return event, name
+
+
+event, name = ask_event()
+print(f"{name}: {describe(date.today(), event)}")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+What's the event? Holiday
+When is it, like 2027-07-01? 2027-07-01
+Holiday: 184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Replace the last two lines with an empty list, and a menu.</p>
+<p>Why: The app keeps going, until you say quit.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+from days import describe
+
+
+def ask_event():
+    name = ""
+    while name == "":
+        name = input("What's the event? ")
+
+    while True:
+        typed = input("When is it, like 2027-07-01? ")
+        try:
+            event = datetime.strptime(typed, "%Y-%m-%d").date()
+            break
+        except ValueError:
+            print("That isn't a date like 2027-07-01.")
+
+    return event, name
+
+
+events = []
+
+while True:
+    command = input("add, list or quit? ")
+    if command == "add":
+        events.append(ask_event())
+    elif command == "quit":
+        break
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python countdown.py
+add, list or quit? add
+What's the event? Holiday
+When is it, like 2027-07-01? 2027-07-01
+add, list or quit? quit
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Add <code>list</code> to the menu, with a <code>for</code> loop.</p>
+<p>Why: <code>for</code> visits each thing in the list, one at a time.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+from days import describe
+
+
+def ask_event():
+    name = ""
+    while name == "":
+        name = input("What's the event? ")
+
+    while True:
+        typed = input("When is it, like 2027-07-01? ")
+        try:
+            event = datetime.strptime(typed, "%Y-%m-%d").date()
+            break
+        except ValueError:
+            print("That isn't a date like 2027-07-01.")
+
+    return event, name
+
+
+events = []
+
+while True:
+    command = input("add, list or quit? ")
+    if command == "add":
+        events.append(ask_event())
+    elif command == "list":
+        for event, name in events:
+            print(f"  {name}: {describe(date.today(), event)}")
+    elif command == "quit":
+        break
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+add, list or quit? add
+What's the event? Holiday
+When is it, like 2027-07-01? 2027-07-01
+add, list or quit? add
+What's the event? Exam
+When is it, like 2027-07-01? 2027-05-20
+add, list or quit? list
+  Holiday: 184 days
+  Exam: 142 days
+add, list or quit? quit
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Change <code>events</code> to <code>sorted(events)</code>.</p>
+<p>Why: Dates sort by themselves, from the earliest.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+from days import describe
+
+
+def ask_event():
+    name = ""
+    while name == "":
+        name = input("What's the event? ")
+
+    while True:
+        typed = input("When is it, like 2027-07-01? ")
+        try:
+            event = datetime.strptime(typed, "%Y-%m-%d").date()
+            break
+        except ValueError:
+            print("That isn't a date like 2027-07-01.")
+
+    return event, name
+
+
+events = []
+
+while True:
+    command = input("add, list or quit? ")
+    if command == "add":
+        events.append(ask_event())
+    elif command == "list":
+        for event, name in sorted(events):
+            print(f"  {name}: {describe(date.today(), event)}")
+    elif command == "quit":
+        break
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+add, list or quit? add
+What's the event? Holiday
+When is it, like 2027-07-01? 2027-07-01
+add, list or quit? add
+What's the event? Exam
+When is it, like 2027-07-01? 2027-05-20
+add, list or quit? list
+  Exam: 142 days
+  Holiday: 184 days
+add, list or quit? quit
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>What if someone types “dance”? Try it. Nothing happens, and that’s confusing.  Add an else that helps them.</p>
+<p>One way to do it:</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+from days import describe
+
+
+def ask_event():
+    name = ""
+    while name == "":
+        name = input("What's the event? ")
+
+    while True:
+        typed = input("When is it, like 2027-07-01? ")
+        try:
+            event = datetime.strptime(typed, "%Y-%m-%d").date()
+            break
+        except ValueError:
+            print("That isn't a date like 2027-07-01.")
+
+    return event, name
+
+
+events = []
+
+while True:
+    command = input("add, list or quit? ")
+    if command == "add":
+        events.append(ask_event())
+    elif command == "list":
+        for event, name in sorted(events):
+            print(f"  {name}: {describe(date.today(), event)}")
+    elif command == "quit":
+        break
+    else:
+        print("I only know add, list and quit.")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python countdown.py
+add, list or quit? dance
+I only know add, list and quit.
+add, list or quit? quit
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Add a command called <code>count</code>, like “You have 3 events”. Hint: <code>len(events)</code>.</li><li>What should it say for 1 event?</li><li>Write the rule in your spec first.</li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 7.</p>
+<p><a class="get" href="/lesson-6-menu-and-list.zip" download>Download the Lesson 6 files (zip)</a></p>
+</main>
+</body>
+</html>

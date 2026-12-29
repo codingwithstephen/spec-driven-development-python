@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4: Ask the user</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 4: Ask the user</h1>
+<p>Ask questions, repeat with a loop, and handle mistakes without crashing.</p>
+<p>Start with your files from Lesson 3. If you missed it, download that lesson’s files and use them.</p>
+<p>Before you begin, set the date in <code>countdown.py</code> back to a day in the future.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Add rules R5, R6 and R7 to <code>SPEC.md</code>.</p>
+<p>Why: We decide what happens on a bad day, before it happens.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown
+
+- R1 Show the name, and how many days are left.
+- R2 Count dates, not hours. Tomorrow is always 1 day.
+- R3 Say "today" for today, and "1 day", not "1 days".
+- R4 If it has passed, say how long ago, like "3 days ago".
+- R5 Ask for the name. If it's empty, ask again.
+- R6 Ask for the date like 2027-07-01: year, month, day.
+- R7 If it isn't a date, say so, and ask again.
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Change the <code>name</code> line to use <code>input</code>.</p>
+<p>Why: <code>input</code> asks, waits, and gives you what they typed.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date
+
+name = input("What's the event? ")
+event = date(2027, 7, 1)
+
+days = (event - date.today()).days
+
+if days == 0:
+    print(f"{name}: today")
+elif days == 1:
+    print(f"{name}: 1 day")
+elif days == -1:
+    print(f"{name}: 1 day ago")
+elif days &lt; 0:
+    print(f"{name}: {-days} days ago")
+else:
+    print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+What's the event? Holiday
+Holiday: 184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Replace the <code>name</code> line with these three lines.</p>
+<p>Why: While the name is empty, keep asking.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date
+
+name = ""
+while name == "":
+    name = input("What's the event? ")
+event = date(2027, 7, 1)
+
+days = (event - date.today()).days
+
+if days == 0:
+    print(f"{name}: today")
+elif days == 1:
+    print(f"{name}: 1 day")
+elif days == -1:
+    print(f"{name}: 1 day ago")
+elif days &lt; 0:
+    print(f"{name}: {-days} days ago")
+else:
+    print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+What's the event?
+What's the event? Holiday
+Holiday: 184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Change the <code>import</code>. Replace the <code>event</code> line with these two.</p>
+<p>Why: <code>input</code> always gives you text. We need a real date.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+
+name = ""
+while name == "":
+    name = input("What's the event? ")
+
+typed = input("When is it, like 2027-07-01? ")
+event = datetime.strptime(typed, "%Y-%m-%d").date()
+
+days = (event - date.today()).days
+
+if days == 0:
+    print(f"{name}: today")
+elif days == 1:
+    print(f"{name}: 1 day")
+elif days == -1:
+    print(f"{name}: 1 day ago")
+elif days &lt; 0:
+    print(f"{name}: {-days} days ago")
+else:
+    print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+What's the event? Holiday
+When is it, like 2027-07-01? 2027-07-01
+Holiday: 184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Run it again. This time, type soon.</p>
+<p>Why: To see it fail, before one of your users does.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+
+name = ""
+while name == "":
+    name = input("What's the event? ")
+
+typed = input("When is it, like 2027-07-01? ")
+event = datetime.strptime(typed, "%Y-%m-%d").date()
+
+days = (event - date.today()).days
+
+if days == 0:
+    print(f"{name}: today")
+elif days == 1:
+    print(f"{name}: 1 day")
+elif days == -1:
+    print(f"{name}: 1 day ago")
+elif days &lt; 0:
+    print(f"{name}: {-days} days ago")
+else:
+    print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python countdown.py
+What's the event? Holiday
+When is it, like 2027-07-01? soon
+Traceback (most recent call last):
+  …
+ValueError: time data 'soon' does not match format '%Y-%m-%d'
+</code></pre>
+<h2 style="margin-top:36px">Step 6</h2>
+<p>Replace the two date lines with this loop.</p>
+<p>Why: <code>try</code> it. If it goes wrong, <code>except</code> catches it.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+
+name = ""
+while name == "":
+    name = input("What's the event? ")
+
+while True:
+    typed = input("When is it, like 2027-07-01? ")
+    try:
+        event = datetime.strptime(typed, "%Y-%m-%d").date()
+        break
+    except ValueError:
+        print("That isn't a date like 2027-07-01.")
+
+days = (event - date.today()).days
+
+if days == 0:
+    print(f"{name}: today")
+elif days == 1:
+    print(f"{name}: 1 day")
+elif days == -1:
+    print(f"{name}: 1 day ago")
+elif days &lt; 0:
+    print(f"{name}: {-days} days ago")
+else:
+    print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+What's the event? Holiday
+When is it, like 2027-07-01? soon
+That isn't a date like 2027-07-01.
+When is it, like 2027-07-01? 2027-07-01
+Holiday: 184 days
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>What will it say to 2027-02-30? Guess first. Then run it and see.</p>
+<p>One way to do it:</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+
+name = ""
+while name == "":
+    name = input("What's the event? ")
+
+while True:
+    typed = input("When is it, like 2027-07-01? ")
+    try:
+        event = datetime.strptime(typed, "%Y-%m-%d").date()
+        break
+    except ValueError:
+        print("That isn't a date like 2027-07-01.")
+
+days = (event - date.today()).days
+
+if days == 0:
+    print(f"{name}: today")
+elif days == 1:
+    print(f"{name}: 1 day")
+elif days == -1:
+    print(f"{name}: 1 day ago")
+elif days &lt; 0:
+    print(f"{name}: {-days} days ago")
+else:
+    print(f"{name}: {days} days")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+What's the event? Holiday
+When is it, like 2027-07-01? 2027-02-30
+That isn't a date like 2027-07-01.
+When is it, like 2027-07-01? 2027-07-01
+Holiday: 184 days
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Type only spaces for the name. What happens? Look up <code>.strip()</code> and fix it.</li><li>Put what they typed in the error message.</li><li>Try five ways to break it.</li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 5.</p>
+<p><a class="get" href="/lesson-4-ask-the-user.zip" download>Download the Lesson 4 files (zip)</a></p>
+</main>
+</body>
+</html>

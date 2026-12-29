@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1: Set up, and say hello</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 1: Set up, and say hello</h1>
+<p>Install Python, write your first program, and learn to read an error message.</p>
+<p>You need a computer and an internet connection. Nothing to know first.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Install Python from <code>python.org</code>.</p>
+<p>Why: Your computer can’t read Python by itself. This teaches it how.</p>
+<p>Get it from <a href="https://www.python.org/downloads/">https://www.python.org/downloads/</a>. If the installer offers to add Python to PATH, say yes.</p>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Make a folder called <code>countdown</code>, and open it in VS Code.</p>
+<p>Why: Everything for one app stays in one place.</p>
+<p>Visual Studio Code is free, from <a href="https://code.visualstudio.com">https://code.visualstudio.com</a>. In it, choose File, then Open Folder.</p>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Open the terminal. Type <code>python --version</code>.</p>
+<p>Why: To prove that Python is ready, before we need it.</p>
+<p>What you should see:</p>
+<pre><code>$ python --version
+Python 3.13.18
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Make a file called <code>hello.py</code>. Type this one line.</p>
+<p>Why: It’s the smallest program there is. If this works, everything works.</p>
+<p><code>hello.py</code></p>
+<pre><code>print("Hello, World!")
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Type <code>python hello.py</code>.</p>
+<p>Why: You’re asking Python to read that file, and do what it says.</p>
+<p><code>hello.py</code></p>
+<pre><code>print("Hello, World!")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python hello.py
+Hello, World!
+</code></pre>
+<h2 style="margin-top:36px">Step 6</h2>
+<p>Delete the last quote. Save, and run it again.</p>
+<p>Why: To meet an error on purpose, while it’s easy to fix.</p>
+<p><code>hello.py</code></p>
+<pre><code>print("Hello, World!)
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python hello.py
+  File "hello.py", line 1
+    print("Hello, World!)
+          ^
+SyntaxError: unterminated string literal (detected at line 1)
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Print your own name on a second line. Add one line to hello.py. Then save it and run it.</p>
+<p>One way to do it:</p>
+<p><code>hello.py</code></p>
+<pre><code>print("Hello, World!")
+print("My name is Sam")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python hello.py
+Hello, World!
+My name is Sam
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Print three lines about your day.</li><li>Break one on purpose. Read the error, then fix it.</li><li>Try <code>print(2 + 2)</code>, without the quotes. What’s different?</li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 2.</p>
+<p><a class="get" href="/lesson-1-say-hello.zip" download>Download the Lesson 1 files (zip)</a></p>
+</main>
+</body>
+</html>

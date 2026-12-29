@@ -18,3 +18,7 @@ Each module has its own README with setup steps, challenges and a solution.
 You need Python 3.10 or later. The course works with any AI coding assistant, or none.
 
 `site/` holds the public download page. Every push to `main` updates it.
+
+## Python for Beginners
+
+Seven lessons for people new to code. You build Countdown, an app that counts the days to an event. The notes and files are in `site/`.

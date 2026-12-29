@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5: Functions and checks</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 5: Functions and checks</h1>
+<p>Put the rules in a function, and check all of them with one command.</p>
+<p>Start with your files from Lesson 4. If you missed it, download that lesson’s files and use them.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Make <code>days.py</code>. Type this function.</p>
+<p>Why: The rules move here. <code>return</code> hands the answer back.</p>
+<p><code>days.py</code></p>
+<pre><code>def describe(today, event):
+    days = (event - today).days
+
+    if days == 0:
+        return "today"
+    elif days == 1:
+        return "1 day"
+    elif days == -1:
+        return "1 day ago"
+    elif days &lt; 0:
+        return f"{-days} days ago"
+    else:
+        return f"{days} days"
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>In <code>countdown.py</code>, import it. Then replace the whole decision with one line.</p>
+<p>Why: One place for the rules. The app just asks.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date, datetime
+from days import describe
+
+name = ""
+while name == "":
+    name = input("What's the event? ")
+
+while True:
+    typed = input("When is it, like 2027-07-01? ")
+    try:
+        event = datetime.strptime(typed, "%Y-%m-%d").date()
+        break
+    except ValueError:
+        print("That isn't a date like 2027-07-01.")
+
+print(f"{name}: {describe(date.today(), event)}")
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+What's the event? Holiday
+When is it, like 2027-07-01? 2027-07-01
+Holiday: 184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Make <code>checks.py</code>. Ask <code>describe</code> about a day you choose.</p>
+<p>Why: You already know what the answer should be.</p>
+<p><code>checks.py</code></p>
+<pre><code>from datetime import date
+from days import describe
+
+actual = describe(date(2027, 7, 1), date(2027, 7, 13))
+print(actual)
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python checks.py
+12 days
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Replace the last two lines with a <code>check</code> function, and use it once.</p>
+<p>Why: So that every check is one short line.</p>
+<p><code>checks.py</code></p>
+<pre><code>from datetime import date
+from days import describe
+
+
+def check(rule, today, event, expected):
+    actual = describe(date.fromisoformat(today), date.fromisoformat(event))
+    if actual == expected:
+        print(f"ok    {rule}")
+    else:
+        print(f"FAIL  {rule}: expected {expected}, got {actual}")
+
+
+check("R1 later",     "2027-07-01", "2027-07-13", "12 days")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python checks.py
+ok    R1 later
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Add one check for every rule.</p>
+<p>Why: A rule without a check is only a hope.</p>
+<p><code>checks.py</code></p>
+<pre><code>from datetime import date
+from days import describe
+
+
+def check(rule, today, event, expected):
+    actual = describe(date.fromisoformat(today), date.fromisoformat(event))
+    if actual == expected:
+        print(f"ok    {rule}")
+    else:
+        print(f"FAIL  {rule}: expected {expected}, got {actual}")
+
+
+check("R1 later",     "2027-07-01", "2027-07-13", "12 days")
+check("R2 new year",  "2027-12-31", "2028-01-02", "2 days")
+check("R3 today",     "2027-07-01", "2027-07-01", "today")
+check("R3 tomorrow",  "2027-07-01", "2027-07-02", "1 day")
+check("R4 yesterday", "2027-07-02", "2027-07-01", "1 day ago")
+check("R4 last week", "2027-07-08", "2027-07-01", "7 days ago")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python checks.py
+ok    R1 later
+ok    R2 new year
+ok    R3 today
+ok    R3 tomorrow
+ok    R4 yesterday
+ok    R4 last week
+</code></pre>
+<h2 style="margin-top:36px">Step 6</h2>
+<p>In <code>days.py</code>, delete the two lines for <code>-1</code>. Run the checks.</p>
+<p>Why: To prove that the checks notice.</p>
+<p><code>days.py</code></p>
+<pre><code>def describe(today, event):
+    days = (event - today).days
+
+    if days == 0:
+        return "today"
+    elif days == 1:
+        return "1 day"
+    elif days &lt; 0:
+        return f"{-days} days ago"
+    else:
+        return f"{days} days"
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python checks.py
+ok    R1 later
+ok    R2 new year
+ok    R3 today
+ok    R3 tomorrow
+FAIL  R4 yesterday: expected 1 day ago, got 1 days ago
+ok    R4 last week
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Add a check for a leap year. Pretend it’s 28 February 2028. The event is on 1 March 2028.  How many days should it say?</p>
+<p>One way to do it:</p>
+<p><code>checks.py</code></p>
+<pre><code>from datetime import date
+from days import describe
+
+
+def check(rule, today, event, expected):
+    actual = describe(date.fromisoformat(today), date.fromisoformat(event))
+    if actual == expected:
+        print(f"ok    {rule}")
+    else:
+        print(f"FAIL  {rule}: expected {expected}, got {actual}")
+
+
+check("R1 later",     "2027-07-01", "2027-07-13", "12 days")
+check("R2 new year",  "2027-12-31", "2028-01-02", "2 days")
+check("R2 leap year", "2028-02-28", "2028-03-01", "2 days")
+check("R3 today",     "2027-07-01", "2027-07-01", "today")
+check("R3 tomorrow",  "2027-07-01", "2027-07-02", "1 day")
+check("R4 yesterday", "2027-07-02", "2027-07-01", "1 day ago")
+check("R4 last week", "2027-07-08", "2027-07-01", "7 days ago")
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python checks.py
+ok    R1 later
+ok    R2 new year
+ok    R2 leap year
+ok    R3 today
+ok    R3 tomorrow
+ok    R4 yesterday
+ok    R4 last week
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Add R8: from two weeks up, whole weeks say “2 weeks”.</li><li>Write the checks first. What about 15 days? And 7?</li><li>Watch them fail, then change the code until they pass.</li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 6.</p>
+<p><a class="get" href="/lesson-5-functions-and-checks.zip" download>Download the Lesson 5 files (zip)</a></p>
+</main>
+</body>
+</html>

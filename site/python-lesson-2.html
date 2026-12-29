@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2: Write it down, then count</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 2: Write it down, then count</h1>
+<p>Write a short spec, use variables, and count the days until an event.</p>
+<p>Start with your files from Lesson 1. If you missed it, download that lesson’s files and use them.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Make a file called <code>SPEC.md</code>. Write these three rules.</p>
+<p>Why: So we know what “right” means, before we write any code.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown
+
+- R1 Show the name, and how many days are left.
+- R2 Count dates, not hours. Tomorrow is always 1 day.
+- R3 Say "today" for today, and "1 day", not "1 days".
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Make <code>countdown.py</code>. Type these two lines.</p>
+<p>Why: We’ll need the name more than once, so we give it a label.</p>
+<p><code>countdown.py</code></p>
+<pre><code>name = "Holiday"
+print(name)
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python countdown.py
+Holiday
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Add the <code>import</code> line at the top, and the <code>event</code> line. Change the last line.</p>
+<p>Why: Python can work with dates, once you ask for that tool.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date
+
+name = "Holiday"
+event = date(2027, 7, 1)
+
+print(name, event)
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python countdown.py
+Holiday 2027-07-01
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Add the <code>days</code> line. Print <code>days</code> instead of <code>event</code>.</p>
+<p>Why: Python can take one date away from another, like numbers.</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date
+
+name = "Holiday"
+event = date(2027, 7, 1)
+
+days = (event - date.today()).days
+print(name, days)
+</code></pre>
+<p>What you should see (your days will be different):</p>
+<pre><code>$ python countdown.py
+Holiday 184
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Count down to something of your own. Which two lines do you need to change?</p>
+<p>One way to do it:</p>
+<p><code>countdown.py</code></p>
+<pre><code>from datetime import date
+
+name = "New Year"
+event = date(2028, 1, 1)
+
+days = (event - date.today()).days
+print(name, days)
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python countdown.py
+New Year 368
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Just read this one. It’s an example of a common mistake.</p>
+<p>Why: It subtracts the time now, not today’s date.</p>
+<p><code>demo/off_by_one.py</code></p>
+<pre><code># An example of a mistake. The party is tomorrow.
+from datetime import date, datetime, time, timedelta
+
+tomorrow = date.today() + timedelta(days=1)
+party = datetime.combine(tomorrow, time())    # 00:00
+
+days = (party - datetime.now()).days
+print("Party", days)
+</code></pre>
+<p>What you should see:</p>
+<pre><code>$ python demo/off_by_one.py
+Party 0
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Count down to two events in one program.</li><li>Add R4 to your spec: what should the app say about a date that has passed?</li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 3.</p>
+<p><a class="get" href="/lesson-2-count-days.zip" download>Download the Lesson 2 files (zip)</a></p>
+</main>
+</body>
+</html>
