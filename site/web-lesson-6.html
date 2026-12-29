@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6: Remove an event, safely</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 6: Remove an event, safely</h1>
+<p>Add a Remove button, and learn why a link should never delete anything.</p>
+<p>Start with your files from Lesson 5. If you missed it, download that lesson’s files. Your server needs to be running: <code>python -m flask run --debug --port 8000</code>.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Add rule W5 to <code>SPEC.md</code>.</p>
+<p>Why: The second sentence looks odd. It protects everything.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown on the web
+
+- W1 The home page lists every event, soonest first, using the words from days.py.
+- W2 With no events, it says "No events yet. Add your first one."
+- W3 A form adds an event. Refreshing the page never adds it twice.
+- W4 An empty name, a name over 60 letters or a bad date shows what's wrong,
+  keeps what was typed, and saves nothing.
+- W7 If the file can't be read, say so. Never write over it.
+- W8 It works on a phone: nothing is cut off, and the text is easy to read.
+- W5 Each event has a Remove button. Opening a link never removes anything.
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Just read this one. It’s an example of a mistake.</p>
+<p>Why: A Remove link looks simpler. It’s also dangerous.</p>
+<p><code>templates/home.html</code></p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Countdown&lt;/title&gt;
+  &lt;link rel="stylesheet" href="/static/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Countdown&lt;/h1&gt;
+
+    &lt;form method="post" action="/add"&gt;
+      &lt;label&gt;Event &lt;input name="name" value="{{ typed.name }}" required&gt;&lt;/label&gt;
+      &lt;label&gt;
+        Date
+        &lt;input name="date" type="date" value="{{ typed.date }}" required&gt;
+      &lt;/label&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+    {% if problem %}
+      &lt;p class="problem" role="alert"&gt;{{ problem }}&lt;/p&gt;
+    {% endif %}
+
+    &lt;ul&gt;
+      {% for event, name, words in rows %}
+        &lt;li&gt;
+          &lt;span class="name"&gt;{{ name }}&lt;/span&gt;
+          &lt;strong&gt;{{ words }}&lt;/strong&gt;
+          &lt;a href="/remove?name={{ name|urlencode }}&amp;date={{ event }}"&gt;Remove&lt;/a&gt;
+        &lt;/li&gt;
+      {% else %}
+        &lt;li&gt;No events yet. Add your first one.&lt;/li&gt;
+      {% endfor %}
+    &lt;/ul&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event
+Date
+Add
+Mum's birthday
+75 days
+Remove
+Exam
+142 days
+Remove
+Holiday
+184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Now a visitor comes. Watch what happens.</p>
+<p>Why: Lots of programs open links. That’s normal.</p>
+<p><code>demo/visitor.py</code></p>
+<pre><code># A visitor that opens every link on the page. It means no harm.
+import html
+import re
+from urllib.request import urlopen
+
+SITE = "http://127.0.0.1:8000"
+
+
+def events():
+    page = urlopen(SITE).read().decode()
+    return len(re.findall('class="name"', page)), page
+
+
+count, page = events()
+print("events before the visit:", count)
+for link in re.findall('&lt;a href="(.*?)"', page):
+    urlopen(SITE + html.unescape(link))
+print("events after the visit: ", events()[0])
+</code></pre>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python demo/visitor.py
+events before the visit: 3
+events after the visit:  0
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>In <code>app.py</code>, add a <code>post</code> route for <code>/remove</code>.</p>
+<p>Why: A POST only happens when somebody presses a button.</p>
+<p><code>app.py</code></p>
+<pre><code>from datetime import date, datetime
+
+from flask import Flask, redirect, render_template, request
+
+from days import describe
+from event_file import load, save
+
+app = Flask(__name__)
+
+
+def read_form(form):
+    name = form.get("name", "").strip()
+    typed = form.get("date", "")
+    if name == "":
+        return None, "Please give your event a name."
+    if len(name) &gt; 60:
+        return None, "Please keep the name to 60 letters or fewer."
+    try:
+        event = datetime.strptime(typed, "%Y-%m-%d").date()
+    except ValueError:
+        return None, "Please choose a real date."
+    return (event, name), None
+
+
+def show_home(problem=None, typed=None, status=200):
+    today = date.today()
+    rows = [(event, name, describe(today, event)) for event, name in sorted(load())]
+    typed = typed or {}
+    page = render_template("home.html", rows=rows, problem=problem, typed=typed)
+    return page, status
+
+
+@app.get("/")
+def home():
+    return show_home()
+
+
+@app.post("/add")
+def add():
+    new, problem = read_form(request.form)
+    if problem:
+        return show_home(problem, request.form, 400)
+    events = load()
+    events.append(new)
+    save(events)
+    return redirect("/")
+
+
+@app.post("/remove")
+def remove():
+    gone, problem = read_form(request.form)
+    events = load()
+    if gone in events:
+        events.remove(gone)
+        save(events)
+    return redirect("/")
+
+
+@app.errorhandler(ValueError)
+def damaged(error):
+    return "I can't read events.json, so I've stopped. Nothing was changed.", 500
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>In <code>home.html</code>, give each event its own little form.</p>
+<p>Why: Hidden boxes say which event to remove.</p>
+<p><code>templates/home.html</code></p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Countdown&lt;/title&gt;
+  &lt;link rel="stylesheet" href="/static/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Countdown&lt;/h1&gt;
+
+    &lt;form method="post" action="/add"&gt;
+      &lt;label&gt;Event &lt;input name="name" value="{{ typed.name }}" required&gt;&lt;/label&gt;
+      &lt;label&gt;
+        Date
+        &lt;input name="date" type="date" value="{{ typed.date }}" required&gt;
+      &lt;/label&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+    {% if problem %}
+      &lt;p class="problem" role="alert"&gt;{{ problem }}&lt;/p&gt;
+    {% endif %}
+
+    &lt;ul&gt;
+      {% for event, name, words in rows %}
+        &lt;li&gt;
+          &lt;span class="name"&gt;{{ name }}&lt;/span&gt;
+          &lt;strong&gt;{{ words }}&lt;/strong&gt;
+          &lt;form method="post" action="/remove"&gt;
+            &lt;input type="hidden" name="name" value="{{ name }}"&gt;
+            &lt;input type="hidden" name="date" value="{{ event }}"&gt;
+            &lt;button class="quiet" aria-label="Remove {{ name }}"&gt;Remove&lt;/button&gt;
+          &lt;/form&gt;
+        &lt;/li&gt;
+      {% else %}
+        &lt;li&gt;No events yet. Add your first one.&lt;/li&gt;
+      {% endfor %}
+    &lt;/ul&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 style="margin-top:36px">Step 6</h2>
+<p>In <code>style.css</code>, make the button quieter.</p>
+<p>Why: The dangerous button shouldn’t be the brightest.</p>
+<p><code>static/style.css</code></p>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f6fb;
+  color: #1b2231;
+  font: 18px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: 40px;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+label {
+  flex: 1 1 200px;
+  font-weight: 600;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #8a94a8;
+  border-radius: 8px;
+}
+
+button {
+  padding: 11px 20px;
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  background: #2f62f2;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+ul {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 14px 18px;
+  background: white;
+  border-radius: 12px;
+}
+
+.name {
+  flex: 1 1 140px;
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  padding: 6px 12px;
+  color: #b3261e;
+  background: #fdecea;
+}
+
+.problem {
+  padding: 10px 14px;
+  color: #8c1d18;
+  background: #fdecea;
+  border-radius: 8px;
+}
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event
+Date
+Add
+Mum's birthday
+75 days
+Remove
+Exam
+142 days
+Remove
+Holiday
+184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 7</h2>
+<p>Press Remove next to one event.</p>
+<p>Why: Check that only that one goes.</p>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event
+Date
+Add
+Mum's birthday
+75 days
+Remove
+Holiday
+184 days
+Remove
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Send the visitor again. Add the events back. Run demo/visitor.py. What do you expect to see?</p>
+<p>One way to do it:</p>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python demo/visitor.py
+events before the visit: 3
+events after the visit:  3
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Add a “Clear old events” button. It removes every event that has passed</li><li>Write the rule first. Does today count as passed?</li><li>Check what’s left. </li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 7.</p>
+<p><a class="get" href="/web-lesson-6-remove-safely.zip" download>Download the Lesson 6 files (zip)</a></p>
+</main>
+</body>
+</html>

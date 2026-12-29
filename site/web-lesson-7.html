@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 7: Check the whole website</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 7: Check the whole website</h1>
+<p>Check every rule with one command, and make sure nobody can write their own code on your page.</p>
+<p>Start with your files from Lesson 6. If you missed it, download that lesson’s files. Your server needs to be running: <code>python -m flask run --debug --port 8000</code>.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Add rule W6 to <code>SPEC.md</code>.</p>
+<p>Why: It’s the most important rule for any page people can write on.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown on the web
+
+- W1 The home page lists every event, soonest first, using the words from days.py.
+- W2 With no events, it says "No events yet. Add your first one."
+- W3 A form adds an event. Refreshing the page never adds it twice.
+- W4 An empty name, a name over 60 letters or a bad date shows what's wrong,
+  keeps what was typed, and saves nothing.
+- W7 If the file can't be read, say so. Never write over it.
+- W8 It works on a phone: nothing is cut off, and the text is easy to read.
+- W5 Each event has a Remove button. Opening a link never removes anything.
+- W6 What people type is shown as plain text.
+  It never becomes part of the page's code.
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Make <code>web_checks.py</code>. Type this.</p>
+<p>Why: A pretend browser, a safe file, and one check.</p>
+<p><code>web_checks.py</code></p>
+<pre><code>import tempfile
+from pathlib import Path
+
+import event_file
+from app import app
+
+event_file.FILE = Path(tempfile.mkdtemp()) / "events.json"
+browser = app.test_client()
+
+
+def check(rule, passed):
+    print(f"{'ok   ' if passed else 'FAIL '} {rule}")
+
+
+def page():
+    return browser.get("/").get_data(as_text=True)
+
+
+check("W2 empty list", "No events yet" in page())
+</code></pre>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python web_checks.py
+ok    W2 empty list
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Add checks for W3 and W1.</p>
+<p>Why: The dates are far away, so these checks won’t get old.</p>
+<p><code>web_checks.py</code></p>
+<pre><code>import tempfile
+from pathlib import Path
+
+import event_file
+from app import app
+
+event_file.FILE = Path(tempfile.mkdtemp()) / "events.json"
+browser = app.test_client()
+
+
+def check(rule, passed):
+    print(f"{'ok   ' if passed else 'FAIL '} {rule}")
+
+
+def page():
+    return browser.get("/").get_data(as_text=True)
+
+
+check("W2 empty list", "No events yet" in page())
+
+answer = browser.post("/add", data={"name": "Holiday", "date": "2099-07-01"})
+check("W3 goes back to the list", answer.status_code == 302)
+browser.post("/add", data={"name": "Exam", "date": "2099-05-20"})
+check("W1 soonest first", 0 &lt; page().find("&gt;Exam&lt;") &lt; page().find("&gt;Holiday&lt;"))
+</code></pre>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python web_checks.py
+ok    W2 empty list
+ok    W3 goes back to the list
+ok    W1 soonest first
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Add checks for W4 and W5.</p>
+<p>Why: “Saves nothing” means: look in the file.</p>
+<p><code>web_checks.py</code></p>
+<pre><code>import tempfile
+from pathlib import Path
+
+import event_file
+from app import app
+
+event_file.FILE = Path(tempfile.mkdtemp()) / "events.json"
+browser = app.test_client()
+
+
+def check(rule, passed):
+    print(f"{'ok   ' if passed else 'FAIL '} {rule}")
+
+
+def page():
+    return browser.get("/").get_data(as_text=True)
+
+
+check("W2 empty list", "No events yet" in page())
+
+answer = browser.post("/add", data={"name": "Holiday", "date": "2099-07-01"})
+check("W3 goes back to the list", answer.status_code == 302)
+browser.post("/add", data={"name": "Exam", "date": "2099-05-20"})
+check("W1 soonest first", 0 &lt; page().find("&gt;Exam&lt;") &lt; page().find("&gt;Holiday&lt;"))
+
+before = event_file.load()
+answer = browser.post("/add", data={"name": "Party", "date": "2099-02-30"})
+check("W4 bad date is refused", answer.status_code == 400)
+check("W4 nothing was saved", event_file.load() == before)
+check("W4 keeps what was typed", 'value="Party"' in answer.get_data(as_text=True))
+
+browser.get("/remove?name=Exam&amp;date=2099-05-20")
+check("W5 a link removes nothing", event_file.load() == before)
+browser.post("/remove", data={"name": "Exam", "date": "2099-05-20"})
+check("W5 the button removes one", len(event_file.load()) == 1)
+</code></pre>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python web_checks.py
+ok    W2 empty list
+ok    W3 goes back to the list
+ok    W1 soonest first
+ok    W4 bad date is refused
+ok    W4 nothing was saved
+ok    W4 keeps what was typed
+ok    W5 a link removes nothing
+ok    W5 the button removes one
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Add an event called <code>&lt;h1&gt;This is my page now&lt;/h1&gt;</code>.</p>
+<p>Why: What if someone types code as a name?</p>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event
+Date
+Add
+&lt;h1&gt;This is my page now&lt;/h1&gt;
+75 days
+Remove
+Exam
+142 days
+Remove
+Holiday
+184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 6</h2>
+<p>Just read this one. It’s an example of a mistake.</p>
+<p>Why: <code>|safe</code> means “trust this”. Don’t trust a stranger.</p>
+<p><code>templates/home.html</code></p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Countdown&lt;/title&gt;
+  &lt;link rel="stylesheet" href="/static/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Countdown&lt;/h1&gt;
+
+    &lt;form method="post" action="/add"&gt;
+      &lt;label&gt;Event &lt;input name="name" value="{{ typed.name }}" required&gt;&lt;/label&gt;
+      &lt;label&gt;
+        Date
+        &lt;input name="date" type="date" value="{{ typed.date }}" required&gt;
+      &lt;/label&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+    {% if problem %}
+      &lt;p class="problem" role="alert"&gt;{{ problem }}&lt;/p&gt;
+    {% endif %}
+
+    &lt;ul&gt;
+      {% for event, name, words in rows %}
+        &lt;li&gt;
+          &lt;span class="name"&gt;{{ name|safe }}&lt;/span&gt;
+          &lt;strong&gt;{{ words }}&lt;/strong&gt;
+          &lt;form method="post" action="/remove"&gt;
+            &lt;input type="hidden" name="name" value="{{ name }}"&gt;
+            &lt;input type="hidden" name="date" value="{{ event }}"&gt;
+            &lt;button class="quiet" aria-label="Remove {{ name }}"&gt;Remove&lt;/button&gt;
+          &lt;/form&gt;
+        &lt;/li&gt;
+      {% else %}
+        &lt;li&gt;No events yet. Add your first one.&lt;/li&gt;
+      {% endfor %}
+    &lt;/ul&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event
+Date
+Add
+This is my page now
+75 days
+Remove
+Exam
+142 days
+Remove
+Holiday
+184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 7</h2>
+<p>Add a check for W6. Run it on the broken page.</p>
+<p>Why: A check has to be able to fail.</p>
+<p><code>web_checks.py</code></p>
+<pre><code>import tempfile
+from pathlib import Path
+
+import event_file
+from app import app
+
+event_file.FILE = Path(tempfile.mkdtemp()) / "events.json"
+browser = app.test_client()
+
+
+def check(rule, passed):
+    print(f"{'ok   ' if passed else 'FAIL '} {rule}")
+
+
+def page():
+    return browser.get("/").get_data(as_text=True)
+
+
+check("W2 empty list", "No events yet" in page())
+
+answer = browser.post("/add", data={"name": "Holiday", "date": "2099-07-01"})
+check("W3 goes back to the list", answer.status_code == 302)
+browser.post("/add", data={"name": "Exam", "date": "2099-05-20"})
+check("W1 soonest first", 0 &lt; page().find("&gt;Exam&lt;") &lt; page().find("&gt;Holiday&lt;"))
+
+before = event_file.load()
+answer = browser.post("/add", data={"name": "Party", "date": "2099-02-30"})
+check("W4 bad date is refused", answer.status_code == 400)
+check("W4 nothing was saved", event_file.load() == before)
+check("W4 keeps what was typed", 'value="Party"' in answer.get_data(as_text=True))
+
+browser.get("/remove?name=Exam&amp;date=2099-05-20")
+check("W5 a link removes nothing", event_file.load() == before)
+browser.post("/remove", data={"name": "Exam", "date": "2099-05-20"})
+check("W5 the button removes one", len(event_file.load()) == 1)
+
+browser.post("/add", data={"name": "&lt;h1&gt;Mine now&lt;/h1&gt;", "date": "2099-01-01"})
+check("W6 never code", "&lt;h1&gt;Mine" not in page())
+check("W6 shown as plain text", "&amp;lt;h1&amp;gt;Mine" in page())
+</code></pre>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python web_checks.py
+ok    W2 empty list
+ok    W3 goes back to the list
+ok    W1 soonest first
+ok    W4 bad date is refused
+ok    W4 nothing was saved
+ok    W4 keeps what was typed
+ok    W5 a link removes nothing
+ok    W5 the button removes one
+FAIL  W6 never code
+ok    W6 shown as plain text
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Add the last checks, for W7. Write rubbish in the file: <code>event_file.FILE.write_text("[[,]")</code> What should the page say? What should still be in the file?</p>
+<p>One way to do it:</p>
+<p><code>web_checks.py</code></p>
+<pre><code>import tempfile
+from pathlib import Path
+
+import event_file
+from app import app
+
+event_file.FILE = Path(tempfile.mkdtemp()) / "events.json"
+browser = app.test_client()
+
+
+def check(rule, passed):
+    print(f"{'ok   ' if passed else 'FAIL '} {rule}")
+
+
+def page():
+    return browser.get("/").get_data(as_text=True)
+
+
+check("W2 empty list", "No events yet" in page())
+
+answer = browser.post("/add", data={"name": "Holiday", "date": "2099-07-01"})
+check("W3 goes back to the list", answer.status_code == 302)
+browser.post("/add", data={"name": "Exam", "date": "2099-05-20"})
+check("W1 soonest first", 0 &lt; page().find("&gt;Exam&lt;") &lt; page().find("&gt;Holiday&lt;"))
+
+before = event_file.load()
+answer = browser.post("/add", data={"name": "Party", "date": "2099-02-30"})
+check("W4 bad date is refused", answer.status_code == 400)
+check("W4 nothing was saved", event_file.load() == before)
+check("W4 keeps what was typed", 'value="Party"' in answer.get_data(as_text=True))
+
+browser.get("/remove?name=Exam&amp;date=2099-05-20")
+check("W5 a link removes nothing", event_file.load() == before)
+browser.post("/remove", data={"name": "Exam", "date": "2099-05-20"})
+check("W5 the button removes one", len(event_file.load()) == 1)
+
+browser.post("/add", data={"name": "&lt;h1&gt;Mine now&lt;/h1&gt;", "date": "2099-01-01"})
+check("W6 never code", "&lt;h1&gt;Mine" not in page())
+check("W6 shown as plain text", "&amp;lt;h1&amp;gt;Mine" in page())
+
+event_file.FILE.write_text("[[,]")
+check("W7 says it can't read", "can't read" in page())
+browser.post("/add", data={"name": "New", "date": "2099-01-01"})
+check("W7 never written over", event_file.FILE.read_text() == "[[,]")
+</code></pre>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python web_checks.py
+ok    W2 empty list
+ok    W3 goes back to the list
+ok    W1 soonest first
+ok    W4 bad date is refused
+ok    W4 nothing was saved
+ok    W4 keeps what was typed
+ok    W5 a link removes nothing
+ok    W5 the button removes one
+ok    W6 never code
+ok    W6 shown as plain text
+ok    W7 says it can't read
+ok    W7 never written over
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Add a check for your 60-letter limit. 60 is fine. 61 isn’t.</li><li>Break one rule on purpose. Does a check notice?</li><li>Put it back, and run them again. </li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 8.</p>
+<p><a class="get" href="/web-lesson-7-check-it.zip" download>Download the Lesson 7 files (zip)</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 8: Get ready to share it</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 8: Get ready to share it</h1>
+<p>Add a password, turn off the tools you built with, and go through a checklist before you share.</p>
+<p>Start with your files from Lesson 7.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Add rule W9 to <code>SPEC.md</code>.</p>
+<p>Why: If something’s missing, the door stays shut.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown on the web
+
+- W1 The home page lists every event, soonest first, using the words from days.py.
+- W2 With no events, it says "No events yet. Add your first one."
+- W3 A form adds an event. Refreshing the page never adds it twice.
+- W4 An empty name, a name over 60 letters or a bad date shows what's wrong,
+  keeps what was typed, and saves nothing.
+- W7 If the file can't be read, say so. Never write over it.
+- W8 It works on a phone: nothing is cut off, and the text is easy to read.
+- W5 Each event has a Remove button. Opening a link never removes anything.
+- W6 What people type is shown as plain text.
+  It never becomes part of the page's code.
+- W9 Nobody can see or change anything without the password.
+  If no password is set, nobody gets in.
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Just read this one. It’s an example of a mistake.</p>
+<p>Why: A secret in your code isn’t a secret for long.</p>
+<p><code>demo/secret_in_code.py</code></p>
+<pre><code># An example of a mistake. Don't use this one.
+PASSWORD = "letmein"
+
+
+def allowed(given):
+    return given == PASSWORD
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>In <code>app.py</code>, add a check that runs before every page.</p>
+<p>Why: One lock on the front door, not one on each room.</p>
+<p><code>app.py</code></p>
+<pre><code>import hmac
+import os
+from datetime import date, datetime
+
+from flask import Flask, redirect, render_template, request
+
+from days import describe
+from event_file import load, save
+
+app = Flask(__name__)
+
+
+@app.before_request
+def ask_password():
+    secret = os.environ.get("COUNTDOWN_PASSWORD", "")
+    given = (request.authorization and request.authorization.password) or ""
+    if secret == "" or not hmac.compare_digest(given.encode(), secret.encode()):
+        ask = {"WWW-Authenticate": 'Basic realm="Countdown"'}
+        return "Please sign in.", 401, ask
+
+
+def read_form(form):
+    name = form.get("name", "").strip()
+    typed = form.get("date", "")
+    if name == "":
+        return None, "Please give your event a name."
+    if len(name) &gt; 60:
+        return None, "Please keep the name to 60 letters or fewer."
+    try:
+        event = datetime.strptime(typed, "%Y-%m-%d").date()
+    except ValueError:
+        return None, "Please choose a real date."
+    return (event, name), None
+
+
+def show_home(problem=None, typed=None, status=200):
+    today = date.today()
+    rows = [(event, name, describe(today, event)) for event, name in sorted(load())]
+    typed = typed or {}
+    page = render_template("home.html", rows=rows, problem=problem, typed=typed)
+    return page, status
+
+
+@app.get("/")
+def home():
+    return show_home()
+
+
+@app.post("/add")
+def add():
+    new, problem = read_form(request.form)
+    if problem:
+        return show_home(problem, request.form, 400)
+    events = load()
+    events.append(new)
+    save(events)
+    return redirect("/")
+
+
+@app.post("/remove")
+def remove():
+    gone, problem = read_form(request.form)
+    events = load()
+    if gone in events:
+        events.remove(gone)
+        save(events)
+    return redirect("/")
+
+
+@app.errorhandler(ValueError)
+def damaged(error):
+    return "I can't read events.json, so I've stopped. Nothing was changed.", 500
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Run your checks.</p>
+<p>Why: They worked last time. What changed?</p>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python web_checks.py
+FAIL  W2 empty list
+FAIL  W3 goes back to the list
+FAIL  W1 soonest first
+FAIL  W4 bad date is refused
+ok    W4 nothing was saved
+FAIL  W4 keeps what was typed
+ok    W5 a link removes nothing
+FAIL  W5 the button removes one
+ok    W6 never code
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Teach <code>web_checks.py</code> to sign in, and check W9.</p>
+<p>Why: Check the locked door first. Then use the key.</p>
+<p><code>web_checks.py</code></p>
+<pre><code>import os
+import tempfile
+from base64 import b64encode
+from pathlib import Path
+
+import event_file
+from app import app
+
+event_file.FILE = Path(tempfile.mkdtemp()) / "events.json"
+browser = app.test_client()
+os.environ["COUNTDOWN_PASSWORD"] = "only for checks"
+
+
+def check(rule, passed):
+    print(f"{'ok   ' if passed else 'FAIL '} {rule}")
+
+
+def page():
+    return browser.get("/").get_data(as_text=True)
+
+
+check("W9 no password, no page", browser.get("/").status_code == 401)
+check("W9 wrong password", browser.get("/", auth=("me", "guess")).status_code == 401)
+os.environ["COUNTDOWN_PASSWORD"] = ""
+answer = browser.get("/", auth=("me", ""))
+check("W9 nothing set, nobody in", answer.status_code == 401)
+os.environ["COUNTDOWN_PASSWORD"] = "only for checks"
+key = b64encode(b"me:only for checks").decode()
+browser.environ_base["HTTP_AUTHORIZATION"] = f"Basic {key}"
+
+check("W2 empty list", "No events yet" in page())
+
+answer = browser.post("/add", data={"name": "Holiday", "date": "2099-07-01"})
+check("W3 goes back to the list", answer.status_code == 302)
+browser.post("/add", data={"name": "Exam", "date": "2099-05-20"})
+check("W1 soonest first", 0 &lt; page().find("&gt;Exam&lt;") &lt; page().find("&gt;Holiday&lt;"))
+
+before = event_file.load()
+answer = browser.post("/add", data={"name": "Party", "date": "2099-02-30"})
+check("W4 bad date is refused", answer.status_code == 400)
+check("W4 nothing was saved", event_file.load() == before)
+check("W4 keeps what was typed", 'value="Party"' in answer.get_data(as_text=True))
+
+browser.get("/remove?name=Exam&amp;date=2099-05-20")
+check("W5 a link removes nothing", event_file.load() == before)
+browser.post("/remove", data={"name": "Exam", "date": "2099-05-20"})
+check("W5 the button removes one", len(event_file.load()) == 1)
+
+browser.post("/add", data={"name": "&lt;h1&gt;Mine now&lt;/h1&gt;", "date": "2099-01-01"})
+check("W6 never code", "&lt;h1&gt;Mine" not in page())
+check("W6 shown as plain text", "&amp;lt;h1&amp;gt;Mine" in page())
+
+event_file.FILE.write_text("[[,]")
+check("W7 says it can't read", "can't read" in page())
+browser.post("/add", data={"name": "New", "date": "2099-01-01"})
+check("W7 never written over", event_file.FILE.read_text() == "[[,]")
+</code></pre>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python web_checks.py
+ok    W9 no password, no page
+ok    W9 wrong password
+ok    W9 nothing set, nobody in
+ok    W2 empty list
+ok    W3 goes back to the list
+ok    W1 soonest first
+ok    W4 bad date is refused
+ok    W4 nothing was saved
+ok    W4 keeps what was typed
+ok    W5 a link removes nothing
+ok    W5 the button removes one
+ok    W6 never code
+ok    W6 shown as plain text
+ok    W7 says it can't read
+ok    W7 never written over
+</code></pre>
+<h2 style="margin-top:36px">Step 6</h2>
+<p>Install <code>waitress</code>. Write <code>requirements.txt</code>.</p>
+<p>Why: A server made for real visitors. And a list of what you need.</p>
+<pre><code>python -m pip install waitress
+</code></pre>
+<p><code>requirements.txt</code></p>
+<pre><code>flask&gt;=3.1,&lt;4
+waitress&gt;=3,&lt;4
+</code></pre>
+<h2 style="margin-top:36px">Step 7</h2>
+<p>Stop the old server. Start it the new way, with your password.</p>
+<p>Why: No debug mode, and the secret comes from outside.</p>
+<p>Mac or Linux:</p>
+<pre><code>COUNTDOWN_PASSWORD="your-password" python -m waitress --listen=127.0.0.1:8000 app:app
+</code></pre>
+<p>Windows (PowerShell):</p>
+<pre><code>$env:COUNTDOWN_PASSWORD="your-password"
+python -m waitress --listen=127.0.0.1:8000 app:app
+</code></pre>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python -m waitress --listen=127.0.0.1:8000 app:app
+INFO:waitress:Serving on http://127.0.0.1:8000
+</code></pre>
+<h2 style="margin-top:36px">Step 8</h2>
+<p>Open the page, and sign in.</p>
+<p>Why: Any name will do. The password is what counts.</p>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event
+Date
+Add
+Mum's birthday
+75 days
+Remove
+Exam
+142 days
+Remove
+Holiday
+184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 9</h2>
+<p>Make <code>SHARE.md</code>. Go through it before you share.</p>
+<p>Why: On the day, you’ll be excited. A list doesn’t forget.</p>
+<p><code>SHARE.md</code></p>
+<pre><code># Before I share it
+
+- [ ] python web_checks.py says ok on every line.
+- [ ] I looked at it on a phone.
+- [ ] The password is set on the server, and isn't in any file.
+- [ ] Debug is off. It runs with waitress, not with "flask run".
+- [ ] The address starts with https.
+- [ ] events.json is kept when I put up a new version, and I have a copy.
+- [ ] I know how to go back to the old version.
+- [ ] It's still one list. If other people need their own, that's a new spec.
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Go through your own checklist. Tick each line only when you’ve seen it yourself. Which ones can you tick today?</p>
+<p>One way to do it:</p>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python web_checks.py
+ok    W9 no password, no page
+ok    W9 wrong password
+ok    W9 nothing set, nobody in
+ok    W2 empty list
+ok    W3 goes back to the list
+ok    W1 soonest first
+ok    W4 bad date is refused
+ok    W4 nothing was saved
+ok    W4 keeps what was typed
+ok    W5 a link removes nothing
+ok    W5 the button removes one
+ok    W6 never code
+ok    W6 shown as plain text
+ok    W7 says it can't read
+ok    W7 never written over
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Write the spec for version two. What if everyone had their own list?</li><li>Which rules would change? Who sees what? how do they sign in?</li><li>Show your website to somebody. And watch, without helping</li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: the full spec-driven development course.</p>
+<p><a class="get" href="/web-lesson-8-share-it.zip" download>Download the Lesson 8 files (zip)</a></p>
+</main>
+</body>
+</html>

@@ -22,3 +22,7 @@ You need Python 3.10 or later. The course works with any AI coding assistant, or
 ## Python for Beginners
 
 Seven lessons for people new to code. You build Countdown, an app that counts the days to an event. The notes and files are in `site/`.
+
+## Python Web App
+
+Eight lessons that turn Countdown into a website with Flask, starting from a spec. The notes and files are in `site/`.

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4: When people get it wrong</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 4: When people get it wrong</h1>
+<p>Show helpful messages, keep what people typed, and never trust the browser to check for you.</p>
+<p>Start with your files from Lesson 3. If you missed it, download that lesson’s files. Your server needs to be running: <code>python -m flask run --debug --port 8000</code>.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Add rules W4 and W7 to <code>SPEC.md</code>.</p>
+<p>Why: Decide what happens on a bad day, before it happens.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown on the web
+
+- W1 The home page lists every event, soonest first, using the words from days.py.
+- W2 With no events, it says "No events yet. Add your first one."
+- W3 A form adds an event. Refreshing the page never adds it twice.
+- W4 An empty name or a bad date shows what's wrong, keeps what was typed,
+  and saves nothing.
+- W7 If the file can't be read, say so. Never write over it.
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Press Add with both boxes empty.</p>
+<p>Why: Somebody will. It’s better if it’s you.</p>
+<p>On the page, 127.0.0.1:8000/add:</p>
+<pre><code>ValueError
+ValueError: Invalid isoformat string: ''
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Add <code>required</code> to both boxes.</p>
+<p>Why: It’s quick, it’s friendly, and it isn’t enough.</p>
+<p><code>templates/home.html</code></p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Countdown&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Countdown&lt;/h1&gt;
+
+    &lt;form method="post" action="/add"&gt;
+      &lt;label&gt;Event &lt;input name="name" required&gt;&lt;/label&gt;
+      &lt;label&gt;Date &lt;input name="date" type="date" required&gt;&lt;/label&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;ul&gt;
+      {% for event, name, words in rows %}
+        &lt;li&gt;
+          &lt;span class="name"&gt;{{ name }}&lt;/span&gt;
+          &lt;strong&gt;{{ words }}&lt;/strong&gt;
+        &lt;/li&gt;
+      {% else %}
+        &lt;li&gt;No events yet. Add your first one.&lt;/li&gt;
+      {% endfor %}
+    &lt;/ul&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event  Date  Add
+75 days
+Exam 142 days
+Holiday 184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>In <code>app.py</code>, write a function called <code>read_form</code>.</p>
+<p>Why: One place decides what’s allowed.</p>
+<p><code>app.py</code></p>
+<pre><code>from datetime import date, datetime
+
+from flask import Flask, redirect, render_template, request
+
+from days import describe
+from event_file import load, save
+
+app = Flask(__name__)
+
+
+def read_form(form):
+    name = form.get("name", "").strip()
+    typed = form.get("date", "")
+    if name == "":
+        return None, "Please give your event a name."
+    try:
+        event = datetime.strptime(typed, "%Y-%m-%d").date()
+    except ValueError:
+        return None, "Please choose a real date."
+    return (event, name), None
+
+
+@app.get("/")
+def home():
+    today = date.today()
+    rows = [(event, name, describe(today, event)) for event, name in sorted(load())]
+    return render_template("home.html", rows=rows)
+
+
+@app.post("/add")
+def add():
+    name = request.form["name"]
+    event = date.fromisoformat(request.form["date"])
+    events = load()
+    events.append((event, name))
+    save(events)
+    return redirect("/")
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Move the page into <code>show_home</code>. Use <code>read_form</code> in <code>add</code>.</p>
+<p>Why: Now two routes can show the same page.</p>
+<p><code>app.py</code></p>
+<pre><code>from datetime import date, datetime
+
+from flask import Flask, redirect, render_template, request
+
+from days import describe
+from event_file import load, save
+
+app = Flask(__name__)
+
+
+def read_form(form):
+    name = form.get("name", "").strip()
+    typed = form.get("date", "")
+    if name == "":
+        return None, "Please give your event a name."
+    try:
+        event = datetime.strptime(typed, "%Y-%m-%d").date()
+    except ValueError:
+        return None, "Please choose a real date."
+    return (event, name), None
+
+
+def show_home(problem=None, typed=None, status=200):
+    today = date.today()
+    rows = [(event, name, describe(today, event)) for event, name in sorted(load())]
+    typed = typed or {}
+    page = render_template("home.html", rows=rows, problem=problem, typed=typed)
+    return page, status
+
+
+@app.get("/")
+def home():
+    return show_home()
+
+
+@app.post("/add")
+def add():
+    new, problem = read_form(request.form)
+    if problem:
+        return show_home(problem, request.form, 400)
+    events = load()
+    events.append(new)
+    save(events)
+    return redirect("/")
+</code></pre>
+<h2 style="margin-top:36px">Step 6</h2>
+<p>In <code>home.html</code>, show the problem, and keep what was typed.</p>
+<p>Why: People shouldn’t have to type it all again.</p>
+<p><code>templates/home.html</code></p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Countdown&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Countdown&lt;/h1&gt;
+
+    &lt;form method="post" action="/add"&gt;
+      &lt;label&gt;Event &lt;input name="name" value="{{ typed.name }}"&gt;&lt;/label&gt;
+      &lt;label&gt;Date &lt;input name="date" type="date" value="{{ typed.date }}"&gt;&lt;/label&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+    {% if problem %}
+      &lt;p class="problem" role="alert"&gt;{{ problem }}&lt;/p&gt;
+    {% endif %}
+
+    &lt;ul&gt;
+      {% for event, name, words in rows %}
+        &lt;li&gt;
+          &lt;span class="name"&gt;{{ name }}&lt;/span&gt;
+          &lt;strong&gt;{{ words }}&lt;/strong&gt;
+        &lt;/li&gt;
+      {% else %}
+        &lt;li&gt;No events yet. Add your first one.&lt;/li&gt;
+      {% endfor %}
+    &lt;/ul&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>On the page, 127.0.0.1:8000/add:</p>
+<pre><code>Countdown
+Event  Date  Add
+Please give your event a name.
+Exam 142 days
+Holiday 184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 7</h2>
+<p>At the end of <code>app.py</code>, add an <code>errorhandler</code>.</p>
+<p>Why: For W7: a damaged file is not an empty file.</p>
+<p><code>app.py</code></p>
+<pre><code>from datetime import date, datetime
+
+from flask import Flask, redirect, render_template, request
+
+from days import describe
+from event_file import load, save
+
+app = Flask(__name__)
+
+
+def read_form(form):
+    name = form.get("name", "").strip()
+    typed = form.get("date", "")
+    if name == "":
+        return None, "Please give your event a name."
+    try:
+        event = datetime.strptime(typed, "%Y-%m-%d").date()
+    except ValueError:
+        return None, "Please choose a real date."
+    return (event, name), None
+
+
+def show_home(problem=None, typed=None, status=200):
+    today = date.today()
+    rows = [(event, name, describe(today, event)) for event, name in sorted(load())]
+    typed = typed or {}
+    page = render_template("home.html", rows=rows, problem=problem, typed=typed)
+    return page, status
+
+
+@app.get("/")
+def home():
+    return show_home()
+
+
+@app.post("/add")
+def add():
+    new, problem = read_form(request.form)
+    if problem:
+        return show_home(problem, request.form, 400)
+    events = load()
+    events.append(new)
+    save(events)
+    return redirect("/")
+
+
+@app.errorhandler(ValueError)
+def damaged(error):
+    return "I can't read events.json, so I've stopped. Nothing was changed.", 500
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>I can't read events.json, so I've stopped. Nothing was changed.
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Somebody pastes a whole page of text as the name. Pick a limit, and write it in W4. Then add it to read_form. Hint: len(name)</p>
+<p>One way to do it:</p>
+<p><code>app.py</code></p>
+<pre><code>from datetime import date, datetime
+
+from flask import Flask, redirect, render_template, request
+
+from days import describe
+from event_file import load, save
+
+app = Flask(__name__)
+
+
+def read_form(form):
+    name = form.get("name", "").strip()
+    typed = form.get("date", "")
+    if name == "":
+        return None, "Please give your event a name."
+    if len(name) &gt; 60:
+        return None, "Please keep the name to 60 letters or fewer."
+    try:
+        event = datetime.strptime(typed, "%Y-%m-%d").date()
+    except ValueError:
+        return None, "Please choose a real date."
+    return (event, name), None
+
+
+def show_home(problem=None, typed=None, status=200):
+    today = date.today()
+    rows = [(event, name, describe(today, event)) for event, name in sorted(load())]
+    typed = typed or {}
+    page = render_template("home.html", rows=rows, problem=problem, typed=typed)
+    return page, status
+
+
+@app.get("/")
+def home():
+    return show_home()
+
+
+@app.post("/add")
+def add():
+    new, problem = read_form(request.form)
+    if problem:
+        return show_home(problem, request.form, 400)
+    events = load()
+    events.append(new)
+    save(events)
+    return redirect("/")
+
+
+@app.errorhandler(ValueError)
+def damaged(error):
+    return "I can't read events.json, so I've stopped. Nothing was changed.", 500
+</code></pre>
+<p>On the page, 127.0.0.1:8000/add:</p>
+<pre><code>Countdown
+Event  Date  Add
+Please keep the name to 60 letters or fewer.
+Exam 142 days
+Holiday 184 days
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Put required back in the form. Now you have both checks</li><li>Should a past date be allowed? Decide, write the rule, make it work</li><li>Try to break it five ways. Write down what happened</li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 5.</p>
+<p><a class="get" href="/web-lesson-4-handle-mistakes.zip" download>Download the Lesson 4 files (zip)</a></p>
+</main>
+</body>
+</html>

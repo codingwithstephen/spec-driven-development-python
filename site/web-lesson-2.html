@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2: Write the spec, then show the list</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 2: Write the spec, then show the list</h1>
+<p>Write rules for the website, make a template, and show a real list of events.</p>
+<p>Start with your files from Lesson 1. If you missed it, download that lesson’s files. Your server needs to be running: <code>python -m flask run --debug --port 8000</code>.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Make <code>SPEC.md</code>. Write these two rules.</p>
+<p>Why: Every rule is something you can look at, and check.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown on the web
+
+- W1 The home page lists every event, soonest first, using the words from days.py.
+- W2 With no events, it says "No events yet. Add your first one."
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>Copy three files from your old Countdown app.</p>
+<p>Why: The hard part is already done, and already checked.</p>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Make a folder called <code>templates</code>. In it, make <code>home.html</code>.</p>
+<p>Why: Flask looks for pages in a folder with exactly this name.</p>
+<p><code>templates/home.html</code></p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Countdown&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Countdown&lt;/h1&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Change <code>app.py</code> to use the template.</p>
+<p>Why: The page lives in its own file. Python just sends it.</p>
+<p><code>app.py</code></p>
+<pre><code>from flask import Flask, render_template
+
+app = Flask(__name__)
+
+
+@app.get("/")
+def home():
+    return render_template("home.html")
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Load the events, and give them to the template.</p>
+<p>Why: <code>describe</code> gives the same words as before.</p>
+<p><code>app.py</code></p>
+<pre><code>from datetime import date
+
+from flask import Flask, render_template
+
+from days import describe
+from event_file import load
+
+app = Flask(__name__)
+
+
+@app.get("/")
+def home():
+    today = date.today()
+    rows = [(event, name, describe(today, event)) for event, name in load()]
+    return render_template("home.html", rows=rows)
+</code></pre>
+<h2 style="margin-top:36px">Step 6</h2>
+<p>In <code>home.html</code>, add a list with a loop.</p>
+<p>Why: <code>{% %}</code> does something. <code>{{ }}</code> shows something.</p>
+<p><code>templates/home.html</code></p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Countdown&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Countdown&lt;/h1&gt;
+
+    &lt;ul&gt;
+      {% for event, name, words in rows %}
+        &lt;li&gt;
+          &lt;span class="name"&gt;{{ name }}&lt;/span&gt;
+          &lt;strong&gt;{{ words }}&lt;/strong&gt;
+        &lt;/li&gt;
+      {% endfor %}
+    &lt;/ul&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Holiday 184 days
+Exam 142 days
+</code></pre>
+<h2 style="margin-top:36px">Step 7</h2>
+<p>In <code>app.py</code>, change <code>load()</code> to <code>sorted(load())</code>.</p>
+<p>Why: W1 says: soonest first.</p>
+<p><code>app.py</code></p>
+<pre><code>from datetime import date
+
+from flask import Flask, render_template
+
+from days import describe
+from event_file import load
+
+app = Flask(__name__)
+
+
+@app.get("/")
+def home():
+    today = date.today()
+    rows = [(event, name, describe(today, event)) for event, name in sorted(load())]
+    return render_template("home.html", rows=rows)
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Exam 142 days
+Holiday 184 days
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Make W2 work: what if there are no events? A loop in a template can have an else. It runs when the list is empty. To try it, move events.json somewhere else.</p>
+<p>One way to do it:</p>
+<p><code>templates/home.html</code></p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Countdown&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Countdown&lt;/h1&gt;
+
+    &lt;ul&gt;
+      {% for event, name, words in rows %}
+        &lt;li&gt;
+          &lt;span class="name"&gt;{{ name }}&lt;/span&gt;
+          &lt;strong&gt;{{ words }}&lt;/strong&gt;
+        &lt;/li&gt;
+      {% else %}
+        &lt;li&gt;No events yet. Add your first one.&lt;/li&gt;
+      {% endfor %}
+    &lt;/ul&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+No events yet. Add your first one.
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Show how many events there are. Hint: {{ rows|length }}</li><li>What should it say for one event? An if in a template looks like the for</li><li>Write it in your spec first. </li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 3.</p>
+<p><a class="get" href="/web-lesson-2-show-the-list.zip" download>Download the Lesson 2 files (zip)</a></p>
+</main>
+</body>
+</html>

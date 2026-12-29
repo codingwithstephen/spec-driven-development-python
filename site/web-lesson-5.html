@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5: Make it look good</title>
+<style>
+  body { margin: 0; background: #10131c; color: #d6dbe6; font: 18px/1.6 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 72px 24px; }
+  h1 { color: #fff; font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
+  h2 { color: #fff; font-size: 1.25rem; margin: 0 0 4px; }
+  section { border-top: 1px solid #2a3140; padding: 28px 0; }
+  p { margin: 0 0 16px; }
+  a.get { display: inline-block; background: #34d399; color: #10131c; font-weight: 700; text-decoration: none; padding: 12px 20px; border-radius: 10px; }
+  a.get:hover, a.get:focus-visible { background: #6ee7b7; }
+  a { color: #8fb0ff; }
+  pre { background: #1a2030; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 15px; line-height: 1.55; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; }
+  h3 { color: #fff; font-size: 1.1rem; margin: 0 0 8px; } li { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">All downloads</a></p>
+<h1>Lesson 5: Make it look good</h1>
+<p>Style your page with CSS, make it work on a phone, and check that people can read it.</p>
+<p>Start with your files from Lesson 4. If you missed it, download that lesson’s files. Your server needs to be running: <code>python -m flask run --debug --port 8000</code>.</p>
+<h2 style="margin-top:36px">Step 1</h2>
+<p>Add rule W8 to <code>SPEC.md</code>.</p>
+<p>Why: “Make it nice” can’t be checked. This can.</p>
+<p><code>SPEC.md</code></p>
+<pre><code># Spec: Countdown on the web
+
+- W1 The home page lists every event, soonest first, using the words from days.py.
+- W2 With no events, it says "No events yet. Add your first one."
+- W3 A form adds an event. Refreshing the page never adds it twice.
+- W4 An empty name, a name over 60 letters or a bad date shows what's wrong,
+  keeps what was typed, and saves nothing.
+- W7 If the file can't be read, say so. Never write over it.
+- W8 It works on a phone: nothing is cut off, and the text is easy to read.
+</code></pre>
+<h2 style="margin-top:36px">Step 2</h2>
+<p>In <code>home.html</code>, add two lines to the <code>head</code>.</p>
+<p>Why: One is for phones. One finds your style sheet.</p>
+<p><code>templates/home.html</code></p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Countdown&lt;/title&gt;
+  &lt;link rel="stylesheet" href="/static/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;Countdown&lt;/h1&gt;
+
+    &lt;form method="post" action="/add"&gt;
+      &lt;label&gt;Event &lt;input name="name" value="{{ typed.name }}" required&gt;&lt;/label&gt;
+      &lt;label&gt;
+        Date
+        &lt;input name="date" type="date" value="{{ typed.date }}" required&gt;
+      &lt;/label&gt;
+      &lt;button&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+    {% if problem %}
+      &lt;p class="problem" role="alert"&gt;{{ problem }}&lt;/p&gt;
+    {% endif %}
+
+    &lt;ul&gt;
+      {% for event, name, words in rows %}
+        &lt;li&gt;
+          &lt;span class="name"&gt;{{ name }}&lt;/span&gt;
+          &lt;strong&gt;{{ words }}&lt;/strong&gt;
+        &lt;/li&gt;
+      {% else %}
+        &lt;li&gt;No events yet. Add your first one.&lt;/li&gt;
+      {% endfor %}
+    &lt;/ul&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<h2 style="margin-top:36px">Step 3</h2>
+<p>Make a folder called <code>static</code>. In it, make <code>style.css</code>.</p>
+<p>Why: Start with the page itself: space, colour, letters.</p>
+<p><code>static/style.css</code></p>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f6fb;
+  color: #1b2231;
+  font: 18px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: 40px;
+}
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event  Date  Add
+Mum's birthday 75 days
+Exam 142 days
+Holiday 184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 4</h2>
+<p>Style the form.</p>
+<p>Why: Boxes that are easy to tap with a thumb.</p>
+<p><code>static/style.css</code></p>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f6fb;
+  color: #1b2231;
+  font: 18px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: 40px;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+label {
+  flex: 1 1 200px;
+  font-weight: 600;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #8a94a8;
+  border-radius: 8px;
+}
+
+button {
+  padding: 11px 20px;
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  background: #2f62f2;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event
+Date
+Add
+Mum's birthday 75 days
+Exam 142 days
+Holiday 184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 5</h2>
+<p>Style the list, and the message.</p>
+<p>Why: The dots go. Each event gets its own card.</p>
+<p><code>static/style.css</code></p>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f6fb;
+  color: #1b2231;
+  font: 18px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: 40px;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+label {
+  flex: 1 1 200px;
+  font-weight: 600;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #8a94a8;
+  border-radius: 8px;
+}
+
+button {
+  padding: 11px 20px;
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  background: #2f62f2;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+ul {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 14px 18px;
+  background: white;
+  border-radius: 12px;
+}
+
+.name {
+  flex: 1 1 140px;
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  padding: 10px 14px;
+  color: #8c1d18;
+  background: #fdecea;
+  border-radius: 8px;
+}
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event
+Date
+Add
+Mum's birthday
+75 days
+Exam
+142 days
+Holiday
+184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 6</h2>
+<p>Look at it on a small screen.</p>
+<p>Why: W8: nothing is cut off.</p>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event
+Date
+Add
+Mum's birthday
+75 days
+Exam
+142 days
+Holiday
+184 days
+</code></pre>
+<h2 style="margin-top:36px">Step 7</h2>
+<p>Run <code>demo/contrast.py</code>. It’s in this lesson’s files.</p>
+<p>Why: “Easy to read” has a number: at least 4.5.</p>
+<p><code>demo/contrast.py</code></p>
+<pre><code>def light(colour):
+    parts = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = [
+        p / 12.92 if p &lt;= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts
+    ]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(text, back):
+    low, high = sorted([light(text), light(back)])
+    return round((high + 0.05) / (low + 0.05), 1)
+
+
+print("pale grey on white:", contrast("#b9c0cc", "#ffffff"))
+print("our text on white: ", contrast("#1b2231", "#ffffff"))
+print("white on our blue: ", contrast("#ffffff", "#2f62f2"))
+</code></pre>
+<p>What you should see (some details will differ):</p>
+<pre><code>$ python demo/contrast.py
+pale grey on white: 1.8
+our text on white:  15.9
+white on our blue:  5.1
+</code></pre>
+<h2 style="margin-top:36px">Your turn</h2>
+<p>Choose your own colour for the button. Then check white text on it. Is it at least 4.5?</p>
+<p>One way to do it:</p>
+<p><code>static/style.css</code></p>
+<pre><code>* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f6fb;
+  color: #1b2231;
+  font: 18px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  margin: 0 0 20px;
+  font-size: 40px;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+label {
+  flex: 1 1 200px;
+  font-weight: 600;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #8a94a8;
+  border-radius: 8px;
+}
+
+button {
+  padding: 11px 20px;
+  font: inherit;
+  font-weight: 600;
+  color: white;
+  background: #0b6e4f;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+ul {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 14px 18px;
+  background: white;
+  border-radius: 12px;
+}
+
+.name {
+  flex: 1 1 140px;
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  padding: 10px 14px;
+  color: #8c1d18;
+  background: #fdecea;
+  border-radius: 8px;
+}
+</code></pre>
+<p>On the page, 127.0.0.1:8000:</p>
+<pre><code>Countdown
+Event
+Date
+Add
+Mum's birthday
+75 days
+Exam
+142 days
+Holiday
+184 days
+</code></pre>
+<h2 style="margin-top:36px">Homework</h2>
+<ul><li>Make today’s events stand out. Hint: {% if words == "today" %}</li><li>Check the contrast of your new colours. </li><li>Try your page at double size. Hold Control or Command, and press +</li></ul>
+<p>A worked answer is in the <code>homework-answer</code> folder of the download. Try it yourself first.</p>
+<p>Next: Lesson 6.</p>
+<p><a class="get" href="/web-lesson-5-style-it.zip" download>Download the Lesson 5 files (zip)</a></p>
+</main>
+</body>
+</html>
